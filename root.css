@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+
+/* ============================
+   CSS VARIABLES
+   ============================ */
+:root {
+  --bg:       #080b12;
+  --surface:  #0f1420;
+  --surface2: #161d2e;
+  --surface3: #1e2740;
+  --border:   #1e2d4a;
+  --border2:  #2a3a5c;
+  --accent:   #3b82f6;
+  --success:  #10b981;
+  --warn:     #f59e0b;
+  --text:     #e2e8f8;
+  --text2:    #94a3b8;
+  --text3:    #64748b;
+  --radius:   10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================
+   PRINT — MULTI-PAGE SUPPORT
+   Key rules:
+   1. No max-height — let content flow freely
+   2. No overflow:hidden — content must not be cut
+   3. @page margins handle whitespace
+   4. page-break-inside:avoid keeps entries together
+   ============================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm 12mm 14mm; /* top right bottom left */
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    width: auto !important;
+    height: auto !important;        /* CRITICAL: do NOT fix height */
+    overflow: visible !important;   /* CRITICAL: allow overflow to next page */
+  }
+
+  /* Hide everything except our print wrapper */
+  body > *:not(#rf-print-wrap) {
+    display: none !important;
+  }
+
+  #rf-print-wrap {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: white !important;
+  }
+
+  /* Resume sheet — auto height, no clipping */
+  #rf-print-wrap .resume-sheet {
+    width: 100% !important;
+    min-height: unset !important;
+    max-height: unset !important;   /* CRITICAL: remove height cap */
+    height: auto !important;
+    overflow: visible !important;   /* CRITICAL: show all content */
+    box-shadow: none !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Header should never be split from first section */
+  #rf-print-wrap .rh {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Keep each section heading with its first entry */
+  #rf-print-wrap .rs {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Keep each individual entry (job/project/edu) together */
+  #rf-print-wrap .re {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Skill/lang rows should stay together */
+  #rf-print-wrap .sk-list,
+  #rf-print-wrap .sk-bar,
+  #rf-print-wrap .lang-row {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

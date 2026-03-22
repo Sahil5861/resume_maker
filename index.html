@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeForge — ATS-Friendly Resume Builder</title>
+
+<link rel="stylesheet" href="root.css">
+<link rel="stylesheet" href="style.css">
+
+
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;">
+    <div class="logo">ResumeForge</div>
+    <span class="logo-badge">✓ ATS Ready</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="loadSample()">📄 Load Sample</button>
+    <button class="btn btn-ghost" onclick="saveToLocalStorage()">💾 Save</button>
+    <button class="btn btn-ghost" onclick="exportJSON()">⬇ Export</button>
+    <button class="btn btn-success" onclick="printResume()">🖨 Download PDF</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('edit',this)">✏️ Edit Content</div>
+  <div class="tab" onclick="switchTab('templates',this)">🎨 Templates</div>
+  <div class="tab" onclick="switchTab('customize',this)">⚙️ Customize</div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+  <div class="sidebar">
+
+    <!-- EDIT PANEL -->
+    <div id="panel-edit" class="panel active">
+      <div class="section-title">Personal Info</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+          <img id="photoPreview" src="" alt="" style="display:none;">
+          <span id="photoIcon" style="font-size:22px;">📷</span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
+        <div style="font-size:11px;color:var(--text3);line-height:1.7;">Upload photo<br><span style="color:var(--warn);">⚠ ATS: avoid photo</span></div>
+      </div>
+      <div class="field-group">
+        <label>Full Name *</label>
+        <input type="text" id="f-name" placeholder="e.g. Sahil Sharma" oninput="render()">
+      </div>
+      <div class="field-group">
+        <label>Job Title *</label>
+        <input type="text" id="f-title" placeholder="e.g. Full Stack Developer" oninput="render()">
+      </div>
+      <div class="row-2">
+        <div class="field-group"><label>Email *</label><input type="email" id="f-email" placeholder="you@email.com" oninput="render()"></div>
+        <div class="field-group"><label>Phone *</label><input type="tel" id="f-phone" placeholder="+91 98765 43210" oninput="render()"></div>
+      </div>
+      <div class="row-2">
+        <div class="field-group"><label>Location</label><input type="text" id="f-location" placeholder="Delhi, India" oninput="render()"></div>
+        <div class="field-group"><label>LinkedIn / Website</label><input type="url" id="f-website" placeholder="linkedin.com/in/..." oninput="render()"></div>
+      </div>
+
+      <div class="section-title">Summary</div>
+      <div class="field-group">
+        <label>Professional Summary <span style="color:var(--success);font-size:10px;">↑ Use job keywords</span></label>
+        <textarea id="f-summary" rows="4" placeholder="Results-driven [Title] with X years in [domain]. Expert in [skills]. Delivered [impact]..." oninput="render()"></textarea>
+      </div>
+
+      <div class="section-title">Work Experience</div>
+      <div id="exp-list"></div>
+      <button class="add-btn" onclick="addEntry('exp')">+ Add Experience</button>
+
+      <div class="section-title">Projects</div>
+      <div id="proj-list"></div>
+      <button class="add-btn" onclick="addEntry('proj')">+ Add Project</button>
+
+      <div class="section-title">Education</div>
+      <div id="edu-list"></div>
+      <button class="add-btn" onclick="addEntry('edu')">+ Add Education</button>
+
+      <div class="section-title">Skills</div>
+      <div id="skill-list"></div>
+      <button class="add-btn" onclick="addEntry('skill')">+ Add Skill</button>
+
+      <div class="section-title">Languages</div>
+      <div id="lang-list"></div>
+      <button class="add-btn" onclick="addEntry('lang')">+ Add Language</button>
+
+      <div class="section-title">Certifications</div>
+      <div id="cert-list"></div>
+      <button class="add-btn" onclick="addEntry('cert')">+ Add Certification</button>
+    </div>
+
+    <!-- TEMPLATES PANEL -->
+    <div id="panel-templates" class="panel">
+      <div class="section-title">Template</div>
+      <div class="templates-grid">
+        <div class="tpl-card selected" onclick="setTemplate('clean',this)">
+          <div class="tpl-thumb clean">Clean Pro</div>
+          <div class="tpl-label">Clean Pro<div class="tpl-ats">✓ ATS Optimized</div></div>
+        </div>
+        <div class="tpl-card" onclick="setTemplate('slate',this)">
+          <div class="tpl-thumb slate">Slate Pro</div>
+          <div class="tpl-label">Slate Pro<div class="tpl-ats">✓ ATS Optimized</div></div>
+        </div>
+        <div class="tpl-card" onclick="setTemplate('forest',this)">
+          <div class="tpl-thumb forest">Forest</div>
+          <div class="tpl-label">Forest<div class="tpl-ats">✓ ATS Optimized</div></div>
+        </div>
+      </div>
+
+      <div class="ats-tip">
+        <strong>✓ ATS Rules Applied to All Templates:</strong>
+        • Single-column layout — ATS reads top-to-bottom<br>
+        • Standard headings: Summary, Experience, Education…<br>
+        • No tables, text boxes, headers/footers, or images<br>
+        • Selectable plain text — not embedded in graphics<br>
+        • Clean fonts: Inter &amp; Outfit (widely ATS-safe)
+      </div>
+
+      <div class="section-title">Skills Display</div>
+      <div class="field-group">
+        <select id="opt-skill-style" onchange="render()">
+          <option value="chips">Chips / Tags</option>
+          <option value="bars">Progress Bars</option>
+          <option value="plain">Plain Text ← Best for ATS</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <label style="margin:0;font-size:12.5px;">Show Profile Photo</label>
+        <input type="checkbox" id="opt-photo" onchange="render()" style="width:auto;">
+      </div>
+    </div>
+
+    <!-- CUSTOMIZE PANEL -->
+    <div id="panel-customize" class="panel">
+      <div class="section-title">Accent Color</div>
+      <div class="color-row" id="color-swatches"></div>
+
+      <div class="section-title">Heading Font</div>
+      <div class="font-selector">
+        <div class="font-card selected" onclick="setFont('Outfit',this)">
+          <div class="font-card-name">Outfit</div>
+          <div class="font-card-sample" style="font-family:'Outfit',sans-serif;">Aa</div>
+        </div>
+        <div class="font-card" onclick="setFont('Inter',this)">
+          <div class="font-card-name">Inter</div>
+          <div class="font-card-sample" style="font-family:'Inter',sans-serif;">Aa</div>
+        </div>
+        <div class="font-card" onclick="setFont('Source Serif 4',this)">
+          <div class="font-card-name">Serif</div>
+          <div class="font-card-sample" style="font-family:'Source Serif 4',serif;">Aa</div>
+        </div>
+        <div class="font-card" onclick="setFont('Georgia',this)">
+          <div class="font-card-name">Georgia</div>
+          <div class="font-card-sample" style="font-family:Georgia,serif;">Aa</div>
+        </div>
+      </div>
+
+      <div class="section-title">Font Size</div>
+      <div class="field-group">
+        <label>Size: <span id="font-size-val">100</span>%</label>
+        <input type="range" id="opt-fontsize" min="85" max="115" value="100"
+          oninput="document.getElementById('font-size-val').textContent=this.value;render()">
+      </div>
+
+      <div class="section-title">Section Order & Visibility</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">⠿ Drag rows to reorder · ↑↓ buttons · toggle eye to show/hide</div>
+      <div id="section-order-list"></div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+  <!-- PREVIEW -->
+  <div class="preview-area">
+    <div class="preview-toolbar">
+      <div class="zoom-btns">
+        <button class="zoom-btn" onclick="zoom(-10)">−</button>
+        <button class="zoom-btn" onclick="zoom(10)">+</button>
+        <button class="zoom-btn" onclick="zoomLevel=80;applyZoom()">Fit</button>
+      </div>
+      <span style="font-size:11.5px;color:var(--text3);" id="zoom-label">80%</span>
+      <div class="ats-badge">✓ ATS Score: Excellent</div>
+    </div>
+    <div class="preview-scale-wrap" id="scaleWrap">
+      <div class="resume-sheet tpl-clean" id="resumeSheet"></div>
+    </div>
+  </div>
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>
