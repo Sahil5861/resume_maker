@@ -7,7 +7,7 @@ let state = {
   sections:{summary:true,exp:true,projs:true,edu:true,skills:true,langs:true,certs:true},
   sectionOrder:['summary','exp','projs','edu','skills','langs','certs']
 };
-let zoomLevel=80, idCounter=0;
+let zoomLevel=100, idCounter=0;
 
 const accentColors = [
   '#1e3a5f','#0f172a','#166534','#6d28d9','#9f1239',
@@ -637,12 +637,12 @@ function exportJSON(){
 }
 
 function loadSample(){
-  document.getElementById('f-name').value    ='Sahil Sharma';
+  document.getElementById('f-name').value    ='John Due';
   document.getElementById('f-title').value   ='Full Stack Developer';
-  document.getElementById('f-email').value   ='sahil.sharma@email.com';
+  document.getElementById('f-email').value   ='john.due@email.com';
   document.getElementById('f-phone').value   ='+91 98765 43210';
   document.getElementById('f-location').value='Delhi, India';
-  document.getElementById('f-website').value ='linkedin.com/in/sahilsharma';
+  document.getElementById('f-website').value ='linkedin.com/in/john';
   document.getElementById('f-summary').value =
     'Motivated Full Stack Developer with 2+ years of hands-on experience designing, developing, and deploying scalable web applications. Proficient in Laravel, React, and REST APIs. Strong focus on clean code, performance optimization, and on-time delivery.';
 

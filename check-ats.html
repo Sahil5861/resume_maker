@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeForge — ATS-Friendly Resume Builder</title>
+
+<link rel="stylesheet" href="root.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="nav-ats.css">
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;">
+    <div class="logo">ResumeForge</div>
+    <span class="logo-badge">✓ ATS Ready</span>
+  </div>
+  <div class="topbar-actions">
+    <!-- <button class="btn btn-ghost" onclick="loadSample()">📄 Load Sample</button>
+    <button class="btn btn-ghost" onclick="saveToLocalStorage()">💾 Save</button>
+    <button class="btn btn-ghost" onclick="exportJSON()">⬇ Export</button>
+    <button class="btn btn-success" onclick="printResume()">🖨 Download PDF</button> -->
+    <a href="index.html" class="nav-item">
+      <div class="nav-icon">✏️</div>
+      <div class="nav-label">Create Resume</div>
+    </a>
+    
+    <a href="check-ats.html" class="nav-item active" id="nav-ats">
+      <div class="nav-icon">🎯</div>
+      <div class="nav-label">Check ATS</div>
+    </a>
+  </div>
+</div>
+
+<!-- APP LAYOUT: LEFT NAV + MAIN CONTENT -->
+<div class="app-layout">
+
+  <!-- LEFT NAV -->  
+  <!-- MAIN VIEWS WRAPPER -->
+  <div class="views-wrapper">  
+
+    <!-- ======================== VIEW: CHECK ATS ======================== -->
+    <div id="view-ats" class="view active">
+      <div class="ats-checker-view">
+
+        <!-- LEFT: Input Panel -->
+        <div class="ats-input-panel">
+          <div class="section-title" style="margin-top:0;">Upload Resume</div>
+
+          <div class="ats-upload-zone" id="atsDropZone" onclick="document.getElementById('atsFileInput').click()">
+            <input type="file" id="atsFileInput" accept=".pdf,.doc,.docx,.txt" style="display:none;" onchange="handleAtsFile(event)">
+            <div class="ats-upload-icon">📄</div>
+            <div class="ats-upload-text">Drop your resume here</div>
+            <div class="ats-upload-sub">PDF, DOC, DOCX, TXT supported</div>
+            <button class="btn btn-ghost" style="margin-top:10px;font-size:11.5px;">Browse File</button>
+          </div>
+
+          <div id="ats-file-info" class="ats-file-info" style="display:none;"></div>
+
+          <div class="section-title">Job Description <span style="color:var(--text3);font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">(optional — for keyword match)</span></div>
+          <div class="field-group">
+            <textarea id="ats-jd-input" rows="8" placeholder="Paste the job description here to check keyword alignment with your resume…"></textarea>
+          </div>
+
+          <button class="btn btn-primary ats-analyze-btn" id="atsAnalyzeBtn" onclick="runAtsCheck()" disabled>
+            🎯 Analyze ATS Score
+          </button>
+
+          <div class="ats-tip" style="margin-top:14px;">
+            <strong>📌 How ATS scoring works:</strong>
+            We analyze your resume for standard ATS compatibility: contact completeness, section structure, keyword density, formatting quality, and job description keyword match.
+          </div>
+        </div>
+
+        <!-- RIGHT: Results Panel -->
+        <div class="ats-results-panel" id="atsResultsPanel">
+          <div class="ats-results-empty" id="atsResultsEmpty">
+            <div style="font-size:48px;margin-bottom:16px;">🎯</div>
+            <div style="font-size:16px;font-weight:600;color:var(--text2);margin-bottom:8px;">ATS Score Checker</div>
+            <div style="font-size:13px;color:var(--text3);line-height:1.7;max-width:280px;text-align:center;">Upload your resume and click Analyze to get a detailed ATS compatibility report</div>
+          </div>
+
+          <div id="atsResultsContent" style="display:none;">
+            <!-- Score Ring -->
+            <div class="ats-score-header">
+              <div class="ats-score-ring-wrap">
+                <svg class="ats-score-ring" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface3)" stroke-width="10"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke-width="10"
+                    id="atsScoreCircle"
+                    stroke-linecap="round"
+                    stroke-dasharray="326.7"
+                    stroke-dashoffset="326.7"
+                    transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="ats-score-center">
+                  <div class="ats-score-num" id="atsScoreNum">0</div>
+                  <div class="ats-score-lbl">/ 100</div>
+                </div>
+              </div>
+              <div class="ats-score-verdict">
+                <div class="ats-verdict-badge" id="atsVerdictBadge">—</div>
+                <div class="ats-verdict-desc" id="atsVerdictDesc">Analyzing…</div>
+              </div>
+            </div>
+
+            <!-- Category Scores -->
+            <div class="section-title" style="margin-top:20px;">Score Breakdown</div>
+            <div id="atsCategoryBars"></div>
+
+            <!-- Keywords Found -->
+            <div class="section-title" style="margin-top:20px;" id="atsKwTitle" style="display:none;">Keywords Found</div>
+            <div id="atsKeywordsFound" class="ats-kw-chips"></div>
+
+            <!-- Keywords Missing -->
+            <div class="section-title" style="margin-top:14px;" id="atsKwMissTitle" style="display:none;">Keywords Missing</div>
+            <div id="atsKeywordsMissing" class="ats-kw-chips"></div>
+
+            <!-- Suggestions -->
+            <div class="section-title" style="margin-top:20px;">Improvement Tips</div>
+            <div id="atsSuggestions" class="ats-suggestions-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /view-ats -->
+
+  </div><!-- /views-wrapper -->
+</div><!-- /app-layout -->
+
+<script src="script.js"></script>
+<script src="ats.js"></script>
+</body>
+</html>
